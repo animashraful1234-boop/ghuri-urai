@@ -19,7 +19,7 @@ if (cluster.isWorker) {                                        // a connection h
 
 const PORT = +process.env.PORT || 3000;
 const MAX_PLAYERS = +process.env.MAX_PLAYERS || 2000;
-const WORKERS = Math.min(60, process.env.WORKERS ? +process.env.WORKERS || 0 : Math.min(4, os.cpus().length - 1));   // 0 = everything in one process
+const WORKERS = Math.min(60, +process.env.WORKERS || 0);   // 0 = everything in one process (right for small hosts); on a big machine set WORKERS=4 for 500+ players
 const ROUND = +process.env.ROUND_SECONDS || 180;
 const BREAK = +process.env.BREAK_SECONDS || 10;
 const IDLE = +process.env.IDLE_SECONDS || 90;

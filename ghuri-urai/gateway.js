@@ -64,6 +64,7 @@ function open(port, number, up, ready) {
       let m; try { m = JSON.parse(text); } catch { return; }
       if (Array.isArray(m)) { if (joined && Number.isFinite(m[0]) && Number.isFinite(m[1])) up(['at', id, m[0], m[1]]); }
       else if (m && m.t === 'join' && !joined) { joined = true; up(['join', id, cleanName(m.name) || someName()]); }
+      else if (m && m.t === 'ping' && Number.isFinite(m.c)) ws.raw(frame('{"t":"pong","c":' + m.c + '}'));
     }, () => { people.delete(id); if (joined) up(['bye', id]); });
     people.set(id, ws); setTimeout(() => { if (!joined) ws.end(); }, 10000).unref();
     if (head && head.length) ws.read(head);

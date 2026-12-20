@@ -687,6 +687,7 @@ function netMsg(m){
     if(n&&!NET.told){NET.told=true;note(W/2,H*.3,'ঘরে আর কেউ নেই, কম্পিউটারের সঙ্গে খেলছো',24,4.5);note(W/2,H*.3+34,'মানুষ এলে কম্পিউটার সরে যাবে',22,4.5)}
     if(!n)NET.told=false}
   else if(m.t==='s')snap(m);
+  else if(m.t==='pong')NET.ping=Math.max(0,(performance.now()|0)-m.c);
   else if(m.t==='idle')NET.said='অনেকক্ষণ নড়োনি, তাই ঘর থেকে বের করে দেওয়া হয়েছে।';
   else if(m.t==='full')NET.said='সার্ভার এখন ভরে গেছে। একটু পরে আবার চেষ্টা করো।';
 }
@@ -736,7 +737,7 @@ function netHud(real){
   const by=NET.by,m=NET.snap;if(!by||!m)return;
   const mine=by[NET.seat];
   if(mine){const s=bn(mine[5]);if(s!==hs)$('score').textContent=hs=s;$('fill').style.transform=`scaleX(${clamp(mine[3]/100,0,1)})`;$('fill').classList.toggle('gold',!!(mine[4]&4))}
-  const w='ঘর '+bn(NET.room)+' · '+(m.h==='play'?mmss(m.l):m.h==='over'?'বিরতি':'অপেক্ষা');if(w!==hw)$('wave').textContent=hw=w;
+  const w='ঘর '+bn(NET.room)+' · '+(m.h==='play'?mmss(m.l):m.h==='over'?'বিরতি':'অপেক্ষা')+(NET.ping==null?'':' · '+bn(NET.ping)+'ms');if(w!==hw)$('wave').textContent=hw=w;
   banner(m.h==='wait'?`আরেকজন খেলোয়াড়ের জন্য অপেক্ষা চলছে… (${bn(m.p.length)}/২ জন)`:mine&&(mine[4]&1)?'তোমার ঘুড়ি কাটা গেছে, একটু পরে ফিরবে':'');
   if(!$('res').hidden)$('nextin').textContent='পরের রাউন্ড '+bn(m.l)+' সেকেন্ডে শুরু';
   const rows=[...m.p].sort((a,b)=>b[5]-a[5]).map((p,i)=>({p,i})),small=innerWidth<=620;
@@ -770,6 +771,7 @@ function netUpdate(real){
   if(G.state==='net'){
     NET.sendT-=real;
     if(NET.sendT<=0&&NET.ws?.readyState===1&&NET.seat>=0){NET.sendT=.05;const s=`[${ux(G.tx)|0},${uy(G.ty)|0}]`;if(s!==NET.lastSend){NET.ws.send(s);NET.lastSend=s}}
+    NET.pingT=(NET.pingT||0)-real;if(NET.pingT<=0&&NET.ws?.readyState===1){NET.pingT=2;NET.ws.send('{"t":"ping","c":'+(performance.now()|0)+'}')}
     netHud(real);
   }
 }
